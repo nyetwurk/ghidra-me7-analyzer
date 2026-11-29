@@ -72,6 +72,16 @@ functions:
     function: true
     entry_after: ["DB 00", "FF FF"]
 
+  # Session 0x85 calls this through a RAM pointer. It returns 1 when the
+  # engine-speed byte is 0, and 0 otherwise. The handler then sends 0x22.
+  # The byte address is the wildcard. NL file offset of the function is the ref.
+  - name: kwp85_speed_byte
+    needle_hex: "F3 F8 ?? ?? 3D 02 E0 14 DB 00 E0 04 DB 00"
+    back_up: 0
+    ref_offset: 0x394A2
+    unique: true
+    function: true
+
   # KWP 0x31. Hit is the C4 tool code copy.
   - name: k_31_StartRoutine
     needle_hex: "F4 A4 08 00 B9 A0 F4 64 09 00"

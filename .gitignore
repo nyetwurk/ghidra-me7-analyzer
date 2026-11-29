@@ -23,8 +23,9 @@ dist/
 *.rep/
 *.lock
 *.bin
-/plans/
-/ME7Sum
-/ME7L
-/NefMotoOpenSource
-/ecuxplot
+
+# local plans
+/plans
+
+# example-corpus is the committed sample. Other firmware stays ignored.
+!/example-corpus/**/*.bin

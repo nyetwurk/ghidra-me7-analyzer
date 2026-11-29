@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "me7tools"
 version = "0.1.0"
-description = "ME7 flash image probe, shared pattern matcher, Ghidra label TSV builders, map decoder, and headless driver"
+description = "ME7 flash image probe, shared pattern matcher, Ghidra label TSV builders, map decoder, KWP shape catalog, and headless driver"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = ["pyyaml>=6.0"]
@@ -20,6 +20,7 @@ me7modules = "me7tools.frmodules:main"
 me7map = "me7tools.maps:main"
 me7ghidra = "me7tools.headless:main"
 me7twin = "me7tools.twin:main"
+me7kwp = "me7tools.kwpshape:main"
 
 [tool.setuptools]
 packages = ["me7tools"]

@@ -48,6 +48,10 @@ Flash-copy addresses on `NL`/`CH`; add the kernel delta for other images. Locate
     - `0x35` misses on 5 images (`4B0906018`, `4B0907551D`/`E`, `8D0907551C`/`E`; -1934, -1194, -, -1216) and 2 (`006410010A0`, `4E0910559E`; -1704, -1624, -, -1734).
 - Application fault test (bit 7 of page 30 byte 8): `NL` `0x87FCD0`, `DQ` `0x87FC86`, `S` `0x86C0AE`; no match on `CH`. Hits on 10 of 94 images.
 
+## Session 0x85 speed byte
+
+`kwp85_speed_byte` is the predicate `StartDiagnosticSession` `0x85` calls before it accepts the session. It returns 1 when the engine-speed byte is 0 and returns 0 otherwise. The handler compares the result with 1 and sends NRC `0x22` otherwise. On `NL` the byte is `nmot` at `0xF8A2` and the function is `0x8394A2`. On `4B0906018DQ-0010` the byte is `nmot` at `0xF8A6` and the function is `0x835FC2`. `0x86` does not call it. The predicate is the engine-speed byte. It is not an immobilizer flag.
+
 ## Checksum code
 
 `CrcTableRef`, `CrcTableRef_B`, and `CrcPreBlockRef` are ME7Sum's `FindCRCTab` / `FindMainCRCPreBlk` needles with its masks. They agree with `me7sum` on all 94 images (CRC table on 94, pre block on 21). `XORChkSumGenerate` (the IDA CRC seed with a leading wildcard byte so the hit is word aligned) hits once, right after a `RETS`, on 65 of 94; on `CH` it is at `0x88CDEE`. ROMSYS is at file offset `0x8000`.

@@ -21,10 +21,10 @@ IMAGES = sorted(REFERENCE_IMAGES)
 
 # Label file offsets. CRC needles agree with me7sum on all 94 ME7Sum bins.
 NON_KERNEL_HITS = {
-    "06A906032NL.bin": {"CrcTableRef_B": 0x4C456, "app_flash_fault_test": 0x7FCD0},
-    "4B0906018CH.bin": {"CrcTableRef": 0x8CE12, "CrcPreBlockRef": 0x8D45A, "XORChkSumGenerate": 0x8CDEE},
-    "4B0906018DQ.bin": {"CrcTableRef_B": 0x63B4A, "app_flash_fault_test": 0x7FC86},
-    "4Z7907551S.bin": {"CrcTableRef_B": 0x4DE18, "app_flash_fault_test": 0x6C0AE},
+    "06A906032NL.bin": {"CrcTableRef_B": 0x4C456, "app_flash_fault_test": 0x7FCD0, "kwp85_speed_byte": 0x394A2},
+    "4B0906018CH.bin": {"CrcTableRef": 0x8CE12, "CrcPreBlockRef": 0x8D45A, "XORChkSumGenerate": 0x8CDEE, "kwp85_speed_byte": 0x39240},
+    "4B0906018DQ.bin": {"CrcTableRef_B": 0x63B4A, "app_flash_fault_test": 0x7FC86, "kwp85_speed_byte": 0x36026},
+    "4Z7907551S.bin": {"CrcTableRef_B": 0x4DE18, "app_flash_fault_test": 0x6C0AE, "kwp85_speed_byte": 0x3972C},
 }
 
 # NL RAM addresses of CALLS-reached kernel handlers (33 C5, 0x27).
