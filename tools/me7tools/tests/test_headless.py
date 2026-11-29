@@ -16,6 +16,7 @@ from me7tools.headless import (
     program_name,
     project_dir,
     repo_root,
+    resolve_image,
 )
 
 
@@ -42,6 +43,14 @@ def test_post_scripts_and_import_args(tmp_path):
     assert args[-3:] == ["-postScript", "ME7ImportLabelsScript.java", str(ecu / "labels.tsv")]
     assert program_name("06A906032NL") == "06A906032NL.bin"
     assert program_name("already.bin") == "already.bin"
+
+
+def test_resolve_image_file_and_name(tmp_path):
+    image = tmp_path / "ecu.bin"
+    image.write_bytes(b"x")
+    assert resolve_image(tmp_path / "bins", str(image)) == ("ecu", image.resolve())
+    assert resolve_image(tmp_path, "image") == ("image", tmp_path / "image.bin")
+    assert resolve_image(tmp_path, "image.bin") == ("image", tmp_path / "image.bin")
 
 
 def test_find_ghidra_uses_install_dir(tmp_path, monkeypatch):

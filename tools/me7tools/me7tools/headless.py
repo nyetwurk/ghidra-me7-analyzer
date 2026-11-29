@@ -116,6 +116,17 @@ def program_name(name: str) -> str:
     return name if name.endswith(".bin") else name + ".bin"
 
 
+def resolve_image(bins: Path | None, arg: str) -> tuple[str, Path]:
+    """A bare name is bins/<name>.bin. An existing file is imported as itself."""
+    path = Path(arg)
+    if path.is_file():
+        return path.stem, path.resolve()
+    if bins is None:
+        raise ValueError(arg)
+    name = arg[:-4] if arg.lower().endswith(".bin") else arg
+    return name, bins / f"{name}.bin"
+
+
 def post_scripts(ecu: Path) -> list[str]:
     post: list[str] = []
     labels = ecu / "labels.tsv"
@@ -176,12 +187,14 @@ def _run(argv: list[str]) -> tuple[int, list[str]]:
 def cmd_init(root: Path, images: list[str]) -> int:
     install = find_ghidra()
     project = project_dir(root)
-    bins = bins_dir(root)
+    bins: Path | None = None
     scripts = root / "ghidra-extension" / "ghidra_scripts"
     data = project / "data"
     failed = 0
-    for name in images or DEFAULT_IMAGES:
-        bin_path = bins / f"{name}.bin"
+    for arg in images or DEFAULT_IMAGES:
+        if bins is None and not Path(arg).is_file():
+            bins = bins_dir(root)
+        name, bin_path = resolve_image(bins, arg)
         if not bin_path.is_file():
             print(f"me7ghidra: missing {bin_path}", file=sys.stderr)
             failed = 1
@@ -245,7 +258,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     init = sub.add_parser("init", help="import and analyze images into the headless project")
-    init.add_argument("images", nargs="*", help="image names without .bin; default is the handoff set")
+    init.add_argument("images", nargs="*", help="image names without .bin, or a path to a .bin; default is the handoff set")
 
     run = sub.add_parser("run", help="run one script read-only against a headless program")
     run.add_argument("program", help="program name; .bin is appended when missing")

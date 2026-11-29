@@ -83,7 +83,8 @@ The analyzer then labels the needle hits during auto-analysis.
 
 `me7ghidra init` runs that import for the default images into
 `../ghidra-projects/ME7/headless`, then applies `data/<part>/labels.tsv` and
-`modules.tsv` from that project.
+`modules.tsv` from that project. An argument that is an existing file is
+imported from that path; a bare name still comes from the bins directory.
 
 `me7ghidra run <image> <script> ...` runs one script read-only:
 
@@ -103,6 +104,8 @@ The analyzer then labels the needle hits during auto-analysis.
 - `ME7Cmp.java /path/to/other.bin 0x807856 16` compares that window with the
   same file offset in a second image and prints `??` where a byte differs.
 - `ME7Imm.java 0x1be4` lists instructions whose operand is that immediate.
+- `ME7FarRef.java 0x818000` lists `MOV Rn,#lo` / `MOV Rm,#hi` pairs that form
+  that address, with the function entry. `ME7Imm` only sees the low half.
 - `ME7Xref.java 0x807856` lists references to that address.
 
 `me7ghidra sync` exports the headless programs as GZFs to `headless/gzf/` for
