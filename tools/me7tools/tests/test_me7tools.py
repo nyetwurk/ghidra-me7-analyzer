@@ -69,6 +69,8 @@ def test_find_dpp_prefers_runtime_block():
     boot = bytes.fromhex("e6000000" "e6010502" "e602e000" "e6030300")
     run = bytes.fromhex("e6000402" "e6010502" "e602e000" "e6030300")
     assert find_dpp(boot + b"\x00\x00" + run) == ((0x0204, 0x0205, 0x00E0, 0x0003), [18])
+    early = bytes.fromhex("e6000202" "e6010502" "e602e000" "e6030300")
+    assert find_dpp(early + bytes(32) + run) == ((0x0204, 0x0205, 0x00E0, 0x0003), [48])
 
 
 def test_sweep_synthetic():

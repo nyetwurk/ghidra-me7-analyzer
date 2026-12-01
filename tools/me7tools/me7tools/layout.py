@@ -60,6 +60,7 @@ def find_dpp(data: bytes) -> tuple[tuple[int, ...], list[int]] | None:
     """Return (DPP0-3, file offsets) of the most common full block with DPP0 != 0.
 
     DPP0 = 0 blocks are the boot-time reset; the runtime value comes later.
+    Two nonzero blocks with the same count take the later one.
     """
     blocks: dict[tuple[int, ...], list[int]] = {}
     for m in DPP_BLOCK.finditer(data):
@@ -68,7 +69,7 @@ def find_dpp(data: bytes) -> tuple[tuple[int, ...], list[int]] | None:
             blocks.setdefault(vals, []).append(m.start())
     if not blocks:
         return None
-    return max(blocks.items(), key=lambda kv: (kv[0][0] != 0, len(kv[1])))
+    return max(blocks.items(), key=lambda kv: (kv[0][0] != 0, len(kv[1]), kv[1][-1]))
 
 
 def sweep_copy_offset(data: bytes, seg: int = 0x38, size: int = 0x8000) -> SweepResult | None:

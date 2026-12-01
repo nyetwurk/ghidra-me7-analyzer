@@ -23,7 +23,8 @@ import ghidra.program.model.mem.MemoryBlock;
  * Usable as an analyzeHeadless -preScript. Finds everything from the image bytes:
  * <ul>
  * <li>flash_mirror: 32 KB at 0x0 mapped to flash (segment 0 CALLS)</li>
- * <li>DPP0-3 from the most common full MOV DPP0..3,#imm block with DPP0 != 0</li>
+ * <li>DPP0-3 from the most common full MOV DPP0..3,#imm block with DPP0 != 0.
+ *     Two nonzero blocks with the same count take the later one.</li>
  * <li>kernel_ram: 32 KB at 0x380000 mapped to the flash offset where the most
  * CALLS 0x38:xxxx targets land right after a RETS</li>
  * <li>seeds: vector table slots, the matched CALLS 0x38 targets, and flash CALLS
@@ -174,25 +175,33 @@ public class ME7SetupScript extends GhidraScript {
 		return (d[i] & 0xFF) | ((d[i + 1] & 0xFF) << 8);
 	}
 
-	/** Most common contiguous E6 00/01/02/03 block, preferring DPP0 != 0 (boot reset is 0). */
+	/** Most common contiguous E6 00/01/02/03 block, preferring DPP0 != 0 (boot reset is 0).
+	 *  Two nonzero blocks with the same count take the later one. */
 	private static int[] findDpp(byte[] d) {
-		Map<Long, Integer> counts = new HashMap<>();
+		Map<Long, int[]> blocks = new HashMap<>();
 		for (int i = 0; i + 16 <= d.length; i += 2) {
 			boolean ok = true;
 			for (int r = 0; r < 4 && ok; r++) {
 				ok = (d[i + 4 * r] & 0xFF) == 0xE6 && d[i + 4 * r + 1] == r;
 			}
-			if (ok) {
-				long key = 0;
-				for (int r = 0; r < 4; r++) {
-					key = (key << 16) | u16(d, i + 4 * r + 2);
-				}
-				counts.merge(key, 1, Integer::sum);
+			if (!ok) {
+				continue;
+			}
+			long key = 0;
+			for (int r = 0; r < 4; r++) {
+				key = (key << 16) | u16(d, i + 4 * r + 2);
+			}
+			int[] hit = blocks.get(key);
+			if (hit == null) {
+				blocks.put(key, new int[] {1, i});
+			} else {
+				hit[0]++;
+				hit[1] = i;
 			}
 		}
 		Long best = null;
-		for (Map.Entry<Long, Integer> e : counts.entrySet()) {
-			if (best == null || rank(e.getKey(), e.getValue()) > rank(best, counts.get(best))) {
+		for (Map.Entry<Long, int[]> e : blocks.entrySet()) {
+			if (best == null || rank(e.getKey(), e.getValue()) > rank(best, blocks.get(best))) {
 				best = e.getKey();
 			}
 		}
@@ -207,9 +216,9 @@ public class ME7SetupScript extends GhidraScript {
 		return out;
 	}
 
-	private static long rank(long key, int count) {
+	private static long rank(long key, int[] hit) {
 		boolean dpp0Nonzero = (key >>> 48) != 0;
-		return (dpp0Nonzero ? 1L << 32 : 0) + count;
+		return (dpp0Nonzero ? 1L << 48 : 0) + ((long) hit[0] << 32) + hit[1];
 	}
 
 	private static boolean afterReturn(byte[] d, int p) {

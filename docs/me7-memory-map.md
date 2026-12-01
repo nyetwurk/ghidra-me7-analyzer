@@ -21,7 +21,7 @@ Import settings are in `README.md`. If the decompiler fails with an empty `decom
 
 - Flash is at `0x800000`; file offset `F` is CPU address `0x800000 + F`.
 - Segment `0x00` code (`CALLS 0x00:xxxx`) hits a mirror of the first 32 KB of flash at `0x000000`. Map only 32 KB: `0xE000` and up is C167 internal RAM and SFRs.
-- DPP: physical = `(DPP << 14) | (off & 0x3FFF)`. Runtime values are DPP0 `0x0204`, DPP1 `0x0205`, DPP2 `0x00E0`, DPP3 `0x0003` on all 94 ME7Sum images, taken as the most common full `MOV DPP0..DPP3,#imm` block with DPP0 != 0. The reset path block (`0x8064A6` on `NL`) sets DPP0 to `0x0000`; `0x0204` comes from later blocks (`0x80DC08`, `0x8A42F2` on `NL`).
+- DPP: physical = `(DPP << 14) | (off & 0x3FFF)`. Runtime values are DPP0 `0x0204`, DPP1 `0x0205`, DPP2 `0x00E0`, DPP3 `0x0003` on all 94 ME7Sum images, taken as the most common full `MOV DPP0..DPP3,#imm` block with DPP0 != 0. Two nonzero blocks with the same count take the later one (`0261208376` writes `0x0202` early and `0x0204` later). The reset path block (`0x8064A6` on `NL`) sets DPP0 to `0x0000`; `0x0204` comes from later blocks (`0x80DC08`, `0x8A42F2` on `NL`).
 - External RAM is at `0x38xxxx`. The application mirrors 95040 EEPROM pages there.
 - The flash programming kernel runs from external RAM: RAM `0x38XXXX` is a copy of file offset `XXXX + 0x5DE6`. Found by the `CALLS 0x38` sweep (35 targets land right after a `RETS` on all four reference images; runner-up 10-12). The copy loop has not been found, so the offset is inferred.
 - `ZEROS` is `0xFF1C`, `ONES` is `0xFF1E`. `CALLS` pushes to the system stack, not the user stack `R0`.
