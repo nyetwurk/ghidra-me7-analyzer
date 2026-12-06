@@ -6,9 +6,9 @@ on images that disagree on the bench. On images with the session dispatcher,
 The 1A 9C precondition builder and the EEPROM page withhold are not in those
 handlers, so those columns stay unknown.
 
-Two bench overlays are applied by image, not by guessing a family: M5.92 is
-the programming-wake path (no session compares in the flash file), and one
-image hangs on checksum silence before erase.
+Two bench overlays are applied by image, not by family. 8D0907558M-D01 is
+the programming-wake path. Other M5.92 files stay on the scanner result.
+One image hangs on checksum silence before erase.
 """
 
 from __future__ import annotations
@@ -25,6 +25,10 @@ UPLOAD_TAIL = bytes.fromhex("e147f80800ea80")
 # Checksum silence before erase. The external image still has the checksum handler.
 # An NRC is not this overlay. Do not add other images without a capture.
 HANG_CHECKSUM_BEFORE_ERASE = "022906032EG-5626"
+
+# Pin 43, the speed byte, and the OTP security sequence were measured on this
+# image. The family string M5.92 does not select that row.
+FIRST_WAKE_IMAGE = "8D0907558M-D01"
 
 HEADER = (
     "image",
@@ -350,7 +354,7 @@ def catalog_rows(corpus: Path) -> list[tuple[str, ...]]:
         image = name[:-4]
         data = path.read_bytes()
         family = fam.get(image, "")
-        overlay = first_wake_row() if family == "M5.92" else internal_connect(path.with_name(image + "-018000.bin"))
+        overlay = first_wake_row() if image == FIRST_WAKE_IMAGE else internal_connect(path.with_name(image + "-018000.bin"))
         if overlay:
             rows.append(apply_known_hang(image, (
                 image,

@@ -19,7 +19,7 @@ a `corpus.tsv` row. `me7kwp` reads it beside the external file.
 | `07K906032B-7615` | ME7.1.1 | Direct. The session predicate is not the flash speed byte. |
 | `4B0907551D-0002` | ME71 | Handoff. |
 | `8D0907558E-D03` | M3.82 | No address table. |
-| `8D0907558M-D01` | M5.92 | First-wake. The programming handler is not in this file. |
+| `8D0907558M-D01` | M5.92 | First-wake bench overlay for this image. The programming handler is not in this file. Family `M5.92` does not select it. |
 
 ```bash
 me7kwp example-corpus -o kwp-shape-catalog.tsv

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from me7tools.kwpshape import catalog_rows, connect, immo_columns
+from me7tools.kwpshape import FIRST_WAKE_IMAGE, catalog_rows, connect, immo_columns
 
 EXAMPLE = Path(__file__).resolve().parents[3] / "example-corpus"
 
@@ -40,6 +40,23 @@ def test_connect_handoff_and_direct():
 
 def test_immo_columns_unknown_without_dispatcher():
     assert immo_columns(b"\x00" * 64) == ("unknown", "unknown", "unknown", "unknown")
+
+
+def test_m592_family_is_not_the_bench_overlay(tmp_path):
+    images = tmp_path / "images" / "06A906018"
+    images.mkdir(parents=True)
+    (images / "06A906018EF-V04.bin").write_bytes(b"\xff" * 64)
+    (tmp_path / "corpus.tsv").write_text(
+        "name\tsha\tsize\tfamily\n06A906018EF-V04\t\t\tM5.92\n",
+        encoding="utf-8",
+    )
+    rows = catalog_rows(tmp_path)
+    assert len(rows) == 1
+    assert rows[0][0] == "06A906018EF-V04"
+    assert rows[0][1] == "M5.92"
+    assert rows[0][2] == "none"
+    assert rows[0][-1] == "image"
+    assert FIRST_WAKE_IMAGE == "8D0907558M-D01"
 
 
 def test_example_corpus():

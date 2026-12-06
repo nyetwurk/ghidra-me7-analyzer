@@ -124,8 +124,9 @@ Environment:
 per flash image: connect shape, init columns, kernel upload, and the session
 gates that the image actually shows. Session replies the image does not decide
 stay `unknown`. `example-corpus/` is a few images covering each family and
-connect shape. `ECU_CORPUS` is the full private corpus when the argument is
-omitted.
+connect shape. The first-wake bench row is the image `8D0907558M-D01`.
+Family `M5.92` does not select it. `ECU_CORPUS` is the full private corpus
+when the argument is omitted.
 
 ```bash
 me7kwp example-corpus -o kwp-shape-catalog.tsv
