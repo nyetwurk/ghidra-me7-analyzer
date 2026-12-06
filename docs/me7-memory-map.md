@@ -47,6 +47,15 @@ Flash-copy addresses on `NL`/`CH`; add the kernel delta for other images. Locate
     - 7 `4D1907558` images: +404, +90, +120, -2. 3 images (`4D0907558S`, `4D0907559D`, `8D0907551D-0001`): -1396, -1208, -1320, -1216.
     - `0x35` misses on 5 images (`4B0906018`, `4B0907551D`/`E`, `8D0907551C`/`E`; -1934, -1194, -, -1216) and 2 (`006410010A0`, `4E0910559E`; -1704, -1624, -, -1734).
 - Application fault test (bit 7 of page 30 byte 8): `NL` `0x87FCD0`, `DQ` `0x87FC86`, `S` `0x86C0AE`; no match on `CH`. Hits on 10 of 94 images.
+- `eeprom_page30_flag` is the kernel read of EEPROM `0x1E8`, `0x1E9`, and `0x1EA` (page 30 bytes 8, 9, and 10) with page `0xE0`. The RAM shorts and the `CALLS` target are wildcards, so it does not follow the kernel delta. One word-aligned hit on the reference images.
+
+| Image | File | RAM | Bytes 8–10 |
+| --- | --- | --- | --- |
+| `NL`, `CH` | `0xC56E` | `0x386788` | `0x381BA4`–`0x381BA6` |
+| `DQ` | `0xC6C2` | `0x3868DC` | `0x381BA8`–`0x381BAA` |
+| `S` | `0xC6BA` | `0x3868D4` | `0x381BA8`–`0x381BAA` |
+
+On `NL`, `0x3869A6` reloads `0x381BA4`, `0x381BA5`, and `0x381BA6` and `0x386A1C` calls `0x38651C` with offset 8 and length 6, so the store covers page bytes 8 through 13. The call after the fault test writes a RAM status word and does not load the `0x0602` or `0x1681` block. `DQ` path `0x32` writes `0x3838CE`. `S` path `0x38` writes `0x383BD6`. `CH` has no fault test; `0x83B034` changes bit 3 of the copied byte.
 
 ## Session 0x85 speed byte
 

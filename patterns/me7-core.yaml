@@ -91,6 +91,15 @@ functions:
     function: true
     entry_after: ["DB 00", "FF FF"]
 
+  # Kernel read of 95040 page 30 bytes 8, 9, and 10 (flag, then the two counters).
+  # RAM shorts and the CALLS target vary, so this is not a kernel-delta site.
+  # The label is the MOV R12,#1. Not a function entry.
+  - name: eeprom_page30_flag
+    needle_hex: "E0 1C E6 FD E8 01 E6 FE ?? ?? E6 FF E0 00 DA 38 ?? ?? E0 1C E6 FD E9 01 E6 FE ?? ?? E6 FF E0 00 DA 38 ?? ?? E0 1C E6 FD EA 01 E6 FE ?? ??"
+    back_up: 0
+    ref_offset: 0xC56E
+    unique: true
+
   # Application: bit 7 of page 30 byte 8 -> P0602 / P1681 fault path. Not present in CH.
   - name: app_flash_fault_test
     needle_hex: "DB 00 28 02 84 00 ?? ?? C2 F4 ?? ?? 66 F4 80 00 2D"
