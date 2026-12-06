@@ -1,8 +1,10 @@
 //Name default-named functions from the labeled RAM variables they write and the labeled
 //flash maps they read: MODULE_var when an optional module TSV (name, module[,module...])
 //attributes the outputs to a module, else set_var; readers only become MODULE_uses_MAP or
-//uses_MAP. A non-function label at the entry wins. Then, repeatedly, an unnamed function
-//called from a single named function becomes caller_subN, and one whose named callees have
+//uses_MAP. A non-function label at the entry wins, except a me7info caller label
+//(named for a map it reads): a module name from the outputs replaces it. Then,
+//repeatedly, an unnamed function called from a single named function becomes
+//caller_subN, and one whose named callees have
 //modules becomes MODULE_caller. Writes the evidence to the plate comment; reruns only
 //rename functions still carrying that comment, so names set by hand are kept.
 //Headless: script arguments are the module TSV path and/or "dry" (print names, outputs,
@@ -25,6 +27,7 @@ import java.util.regex.Pattern;
 
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
+import ghidra.program.model.listing.CommentType;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionManager;
 import ghidra.program.model.listing.Instruction;
@@ -98,18 +101,25 @@ public class ME7NameFunctionsScript extends GhidraScript {
 		for (Function f : todo) {
 			monitor.checkCancelled();
 			String n = entryLabel(f);
-			if (n != null) {
-				fromLabel++;
-			}
-			else {
-				n = fromData(f);
-				if (n == null) {
+			boolean caller = n != null && callerNeedle(f, n);
+			if (n == null || caller) {
+				String data = fromData(f);
+				if (data != null && (n == null || lastMod != null)) {
+					n = data;
+					fromData++;
+					if (lastMod != null) {
+						modOf.put(f, lastMod);
+					}
+				}
+				else if (n != null) {
+					fromLabel++;
+				}
+				else {
 					continue;
 				}
-				fromData++;
-				if (lastMod != null) {
-					modOf.put(f, lastMod);
-				}
+			}
+			else {
+				fromLabel++;
 			}
 			named.put(f, rename(f, n));
 		}
@@ -204,6 +214,12 @@ public class ME7NameFunctionsScript extends GhidraScript {
 			f.setName(n, SourceType.ANALYSIS);
 		}
 		return n;
+	}
+
+	/** True when name is the me7info caller label at this entry. */
+	private boolean callerNeedle(Function f, String name) {
+		String c = currentProgram.getListing().getComment(CommentType.EOL, f.getEntryPoint());
+		return c != null && c.contains(name + ": me7info caller");
 	}
 
 	/** Name of a non-default, non-function label at the entry, if any. */

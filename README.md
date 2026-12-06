@@ -178,15 +178,26 @@ else differs.
 - `size`, optional. 1 or 2 types the address as byte or word.
 - `comment`, optional.
 
-The first name at an address becomes primary. It then adds references from map
-pointer immediates (`MOV Rn,#imm`, paged by a following `MOV Rm,#page` or by
-DPP) to the imported labels in flash, since ME7 passes maps to its lookup
-routines that way.
+The first name at an address becomes primary. A comment containing
+`me7info function` or `me7info caller` (`me7info generate --labels`) is a
+needle entry. The script disassembles that address and creates a function,
+splitting it out of a function that already contains the address. It then
+adds references from map pointer immediates (`MOV Rn,#imm`, paged by a
+following `MOV Rm,#page` or by DPP) to the imported labels in flash, since
+ME7 passes maps to its lookup routines that way.
+
+`ME7LocateScript.java` (Tools > ME7 > Locate Labels) runs an installed
+`me7info` (`ME7INFO`, or `me7info` on `PATH`) as `generate --labels` on the
+flash block and imports that TSV. Without `me7info` it says so and leaves the
+program unchanged.
 
 `ME7NameFunctionsScript.java` (Tools > ME7 > Name Functions, or
 `-postScript ME7NameFunctionsScript.java [modules.tsv] [dry]`) names
 default-named functions from the labels they use:
 
+- A non-function label at the entry is the function name, except a
+  `me7info caller` label (a caller needle named for a map it reads). A module
+  name from the outputs replaces that label when the module TSV attributes them.
 - A function that writes labeled RAM is named after the variable read by the
   most functions. Bit flags come last.
 - A function that reads labeled flash maps is named after those maps.
